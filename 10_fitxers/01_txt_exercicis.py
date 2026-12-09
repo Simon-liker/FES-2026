@@ -12,12 +12,31 @@
 # Cas límit, el missatge "" es recupera com "".
 missatge_inicial = "Sensor de tensió actiu\n"
 
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+def desar_missatge(ruta, missatge):
+    with open(ruta, "w", encoding="utf-8") as fitxer:
+        fitxer.write(missatge)
+        
+def llegir_missatge(ruta):
+    with open(ruta, "r", encoding="utf-8") as fitxer:
+        fitxer.read()
+
 # Exercici 2 - Bàsic - Comptar lectures
 # Implementa comptar_lectures(ruta). Compta les línies que no queden buides
 # després d'aplicar strip(), sense convertir-les a nombres.
 # Contingut inicial, "20.0\n\n21.5\n   \n". Resultat esperat, 2.
 # Un fitxer buit ha de donar 0. Si falta, propaga FileNotFoundError.
 contingut_registre = "20.0\n\n21.5\n   \n"
+
+def comptar_lectures(ruta):
+    with open(ruta, "r", encoding="utf-8") as fitxer:
+        for linea in fitxer:
+            if linea.strip():
+                i += 1
+        
+    return i
 
 # Exercici 3 - Intermedi - Recuperar valors vàlids
 # Implementa llegir_valides(ruta). Converteix cada línia no buida amb float.
@@ -27,6 +46,19 @@ contingut_registre = "20.0\n\n21.5\n   \n"
 # Cas límit, totes les línies invàlides o buides han de retornar [].
 contingut_amb_error = "20.0\nerror\n\n22.0\n"
 
+def llegir_valides(ruta):
+    with open(ruta, "r", encoding="utf-8") as fitxer:
+        
+        valides = []
+        for linea in fitxer:
+            if linea.strip():
+                try:
+                    valides.append(float(linea))
+                except ValueError:
+                    continue
+        return valides
+                    
+
 # Exercici 4 - Repte opcional - Registre acumulatiu
 # Implementa afegir_esdeveniment(ruta, missatge) amb mode a.
 # Cada crida afegeix el missatge i un salt de línia.
@@ -35,6 +67,10 @@ contingut_amb_error = "20.0\nerror\n\n22.0\n"
 # la lectura completa ha de donar "Inici\nAturada\n".
 # Repetir "Inici" ha d'afegir una tercera línia, conservant les dues anteriors.
 esdeveniments = ["Inici", "Aturada"]
+
+def afegir_esdeveniment(ruta, missatge):
+    with open(ruta, "a", encoding="utf-8") as fitxer:
+        fitxer.write(missatge + "\n")
 
 # Exercici 5 - Intermedi - Filtrar temperatures
 # Implementa filtrar_temperatures(ruta_origen, ruta_desti, llindar).
@@ -46,6 +82,22 @@ esdeveniments = ["Inici", "Aturada"]
 temperatures_per_filtrar = "18.5\n25.7\n27.3\n20.5\n"
 llindar_temperatures = 25.0
 
+def filtrar_temperatures(ruta_origen, ruta_desti, llindar):
+    
+    t_valides = []
+    
+    for temperatura in llegir_valides(ruta_origen):
+        if temperatura >= llindar:
+            t_valides.append(temperatura)
+            
+    with open (ruta_desti, "w", encoding="utf-8") as fitxer:
+        for t in t_valides:
+            
+            fitxer.write(f"{t:1f}\n")
+    
+    return t_valides
+            
+
 # Exercici 6 - Intermedi - Crear un resum d'un fitxer
 # Implementa crear_resum(ruta_origen, ruta_resum).
 # Llegeix temperatures i escriu un resum amb aquest format exacte:
@@ -53,3 +105,19 @@ llindar_temperatures = 25.0
 # Entrada, "18.5\n25.7\n27.3\n20.5\n". Arrodoneix la mitjana a un decimal.
 # El fitxer buit ha de produir només:
 # "Nombre de lectures: 0\nNo hi ha dades per resumir.\n"
+
+def crear_resum(ruta_origen, ruta_resum):
+    temperatures = llegir_valides(ruta_origen)
+        
+    mitjana = sum(temperatures) / len(temperatures)
+    with open (ruta_resum, "w", encoding="utf-8") as fitxer:
+        if temperatures:
+            fitxer.write(f"Nombre de lectures: {len(temperatures)}\n")
+            fitxer.write(f"Mínima: {min(temperatures)} ºC\n")
+            fitxer.write(f"Máxima: {max(temperatures)} ºC\n")
+            fitxer.write(f"Mitjana: {mitjana:1f} ºC \n")
+            
+        else:
+            fitxer.write(f"Nombre de lectures: 0\n No hi ha dades per resumir .\n")
+            return
+    
