@@ -12,6 +12,15 @@
 tensions = ["3.3", "avaria", "0"]
 # TODO: escriu el bucle i el tractament de ValueError.
 
+for v in tensions:
+    try:
+        tension = float(v)
+    except ValueError:
+        print("El valor de tensión es incorrecto")
+    else:
+        print(tension)
+    
+
 # Exercici 2 - Bàsic. Humitat amb contracte
 # Defineix validar_humitat(text) que retorni un float finit dins [0, 100].
 # Genera ValueError per a text no numèric, valors no finits o fora de rang.
@@ -21,6 +30,19 @@ tensions = ["3.3", "avaria", "0"]
 # La resta han de produir ValueError, gestionat en les demostracions.
 entrades_humitat = ["0", "100", "45.5", "-1", "101", "nan", "inf", "error"]
 # TODO: defineix la funció i mostra resultats o un missatge de rebuig.
+
+import math
+
+def validar_humitat(txt):
+    humitat = float(txt)
+
+    if not math.isfinite(humitat) or (humitat < 0 or humitat > 100):
+        raise ValueError("Ingrese un valor correcto de humedad (finito y entre 0 y 100)")
+    
+    return humitat
+
+for h in entrades_humitat:
+    print(validar_humitat(h))
 
 # Exercici 3 - Intermedi. Fitxer absent i finalització
 # Dins de TemporaryDirectory crea només una ruta a 'absent.txt' amb Path.
@@ -33,6 +55,38 @@ entrades_humitat = ["0", "100", "45.5", "-1", "101", "nan", "inf", "error"]
 # Mantén tots els fitxers dins de la carpeta temporal.
 # TODO: importa Path i TemporaryDirectory i prova els dos camins.
 
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+def mostrar_fitxer(ruta):
+    
+    try:
+        with open (ruta, encoding="utf-8") as fitxer:
+            cont = fitxer.read()
+    
+    except FileNotFoundError:
+        print("Archivo no encontrado")
+        
+    else:
+        print(cont)
+    finally:
+        print("Intento acabado")
+
+#Primera prova
+
+with TemporaryDirectory() as carpeta:
+    
+    #Primera prova
+    
+    cami = Path(carpeta) / 'absent.txt'
+    mostrar_fitxer(cami)
+    
+    #Segona prova
+    
+    cami2 = Path(carpeta) / "temperatura.txt"
+    cami2.write_text("T1=21.5", encoding="utf-8")
+    mostrar_fitxer(cami2)
+
 # Exercici 4 - Repte opcional. Filtrar lectures de temperatura
 # Defineix filtrar_temperatures(textos) que retorni (valides, rebutjades).
 # valides és la llista de floats finits dins del rang simulat [-40, 85] °C.
@@ -42,3 +96,24 @@ entrades_humitat = ["0", "100", "45.5", "-1", "101", "nan", "inf", "error"]
 # Amb [] ha de retornar ([], 0). Amb ['nan', 'inf'] ha de retornar ([], 2).
 textos = ["-40", "21.5", "85", "86", "avaria", "nan"]
 # TODO: captura ValueError per cada lectura i continua amb les següents.
+
+
+def validar_temperatura(text):
+    if text >= -40 and text <= 85: return True
+    else: return False
+
+def filtrar_temperatures(textos):
+    
+    valides = []
+    rebutjades = 0
+    
+    for txt in textos:
+        try:
+            float(txt)
+        except ValueError:
+            print("El valor agregado no es correcto")
+        else:
+            if validar_temperatura(txt): valides.append(txt)
+            else: rebutjades += 1
+            
+    return valides, rebutjades
