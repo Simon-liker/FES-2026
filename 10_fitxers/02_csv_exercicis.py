@@ -11,6 +11,15 @@
 # Una llista buida ha de produir només la capçalera.
 tensions = [("V1", 3.3), ("V2", 5.0)]
 
+import csv
+CAMPS = ["sensor", "valor", "unitat"]
+
+def desar_tensions(ruta, tensions):
+    with open (ruta, "w", encoding="utf-8", newline="") as fitxer:
+        escriptor = csv.writer(fitxer)
+        escriptor.writerow(["sensor", "volts"])
+        escriptor.writerows(tensions)
+
 # Exercici 2 - Bàsic - Selecció per llindar
 # Implementa sensors_en_alerta(ruta, llindar) amb csv.DictReader.
 # El CSV d'entrada té la capçalera sensor,valor,unitat i valors finits vàlids.
@@ -22,6 +31,14 @@ lectures = [
     {"sensor": "T2", "valor": 25.0, "unitat": "°C"},
     {"sensor": "T3", "valor": 26.0, "unitat": "°C"},
 ]
+
+def sensors_en_alerta(ruta, llindar):
+    noms = []
+    with open(ruta, "r", encoding="utf-8", newline="") as fitxer:
+        for fila in csv.DictReader(fitxer):
+            if fila["valor"] >= llindar:
+                noms.append(fila["sensor"])
+    return noms
 
 # Exercici 3 - Intermedi - Anada i tornada
 # Implementa desar_lectures(ruta, lectures) i recuperar_lectures(ruta).
